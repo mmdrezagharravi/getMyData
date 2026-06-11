@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Client Info Demo</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #f4f6f8;
+        padding: 40px;
+      }
+
+      .card {
+        max-width: 900px;
+        margin: auto;
+        background: white;
+        padding: 24px;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      }
+
+      button {
+        border: none;
+        background: #2563eb;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+      }
+
+      pre {
+        direction: ltr;
+        text-align: left;
+        background: #111827;
+        color: #e5e7eb;
+        padding: 18px;
+        border-radius: 12px;
+        overflow-x: auto;
+        margin-top: 20px;
+        line-height: 1.6;
+      }
+
+      .summary {
+        margin-top: 20px;
+        padding: 16px;
+        background: #eef2ff;
+        border-radius: 12px;
+      }
+
+      .row {
+        margin-bottom: 8px;
+      }
+
+      .label {
+        font-weight: bold;
+        color: #1e40af;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>نمایش اطلاعات کاربر</h2>
+      <p>
+        با کلیک روی دکمه، اطلاعاتی مثل IP، مرورگر، سیستم‌عامل، hostname و
+        user-agent دریافت می‌شود.
+      </p>
+
+      <button onclick="getClientInfo()">دریافت اطلاعات من</button>
+
+      <div id="summary" class="summary" style="display: none"></div>
+
+      <pre id="result">هنوز اطلاعاتی دریافت نشده است.</pre>
+    </div>
+
+    <script>
+      async function getClientInfo() {
+        const resultEl = document.getElementById("result");
+        const summaryEl = document.getElementById("summary");
+
+        resultEl.textContent = "در حال دریافت اطلاعات...";
+
+        try {
+          const res = await fetch("/api/myData");
+          const data = await res.json();
+
+          summaryEl.style.display = "block";
+          summaryEl.innerHTML = `
+            <div class="row">
+              <span class="label">IP:</span>
+              <span>${data.ip || "نامشخص"}</span>
+            </div>
+
+            <div class="row">
+              <span class="label">Device:</span>
+              <span>${data.deviceName || "نامشخص"}</span>
+            </div>
+
+            <div class="row">
+              <span class="label">Host:</span>
+              <span>${data.host || "نامشخص"}</span>
+            </div>
+
+            <div class="row">
+              <span class="label">Hostname:</span>
+              <span>${data.hostname || "نامشخص"}</span>
+            </div>
+
+            <div class="row">
+              <span class="label">Browser:</span>
+              <span>${data.browser?.name || ""} ${
+                data.browser?.version || ""
+              }</span>
+            </div>
+
+            <div class="row">
+              <span class="label">OS:</span>
+              <span>${data.os?.name || ""} ${data.os?.version || ""}</span>
+            </div>
+          `;
+
+          resultEl.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          resultEl.textContent = "خطا در دریافت اطلاعات: " + err.message;
+        }
+      }
+    </script>
+  </body>
+</html>
